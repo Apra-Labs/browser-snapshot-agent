@@ -10,7 +10,22 @@ Model Context Protocol (MCP) is an open protocol that enables AI assistants to s
 
 - Node.js 14 or higher
 - npm (comes with Node.js)
-- An AI assistant that supports MCP (e.g., Claude Desktop)
+- An AI assistant that supports MCP:
+  - **Claude Code** in VSCode (recommended for developers)
+  - **Claude Desktop** (standalone application)
+  - Other MCP-compatible AI assistants
+
+## Quick Start Guide
+
+Choose your platform and follow the corresponding instructions:
+
+| Platform | Configuration Method | Scope |
+|----------|---------------------|-------|
+| **Claude Code (VSCode)** | CLI: `claude mcp add --scope user` | Global (all projects) |
+| **Claude Code (VSCode)** | Create `.mcp.json` in project | Project-specific |
+| **Claude Desktop** | Edit `claude_desktop_config.json` | Application-wide |
+
+For most developers using Claude Code in VSCode, the **CLI method with user scope** is recommended for global availability.
 
 ## Installation Steps
 
@@ -40,6 +55,117 @@ You should see: `Browser Snapshot MCP Server running on stdio`
 Press Ctrl+C to stop.
 
 ### 3. Configure Your AI Assistant
+
+#### For Claude Code in VSCode (Global Configuration)
+
+To make the MCP server available across **all projects** in Claude Code:
+
+**Method 1: Using Claude CLI (Recommended)**
+
+1. **Open a terminal** and run:
+
+```bash
+# Get the absolute path to mcp-server.js
+# Windows: Use the full path like C:\path\to\browser-snapshot-agent\mcp-server.js
+# macOS/Linux: Use the full path like /home/username/browser-snapshot-agent/mcp-server.js
+
+claude mcp add --scope user --transport stdio browser-snapshot node <absolute-path-to-mcp-server.js>
+```
+
+**Platform-specific examples:**
+
+**Windows:**
+```bash
+claude mcp add --scope user --transport stdio browser-snapshot node "C:\Users\YourName\git\browser-snapshot-agent\mcp-server.js"
+```
+
+**macOS:**
+```bash
+claude mcp add --scope user --transport stdio browser-snapshot node "/Users/yourname/projects/browser-snapshot-agent/mcp-server.js"
+```
+
+**Linux:**
+```bash
+claude mcp add --scope user --transport stdio browser-snapshot node "/home/yourname/projects/browser-snapshot-agent/mcp-server.js"
+```
+
+2. **Verify the server is connected:**
+
+```bash
+claude mcp list
+```
+
+You should see:
+```
+browser-snapshot: node <path> - ✓ Connected
+```
+
+3. **Restart VSCode completely** (close and reopen, not just reload window)
+
+4. **Start a new conversation** with Claude Code
+
+5. **Test it** by asking: *"Capture a screenshot of https://example.com"*
+
+**Method 2: Manual Configuration**
+
+If you prefer to manually edit the configuration file:
+
+1. **Locate your `.claude.json` file:**
+   - **Windows:** `C:\Users\YourName\.claude.json`
+   - **macOS:** `~/.claude.json`
+   - **Linux:** `~/.claude.json`
+
+2. **Edit the file** and add the MCP server to the root level (for user-wide configuration):
+
+```json
+{
+  "mcpServers": {
+    "browser-snapshot": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["<absolute-path-to-mcp-server.js>"]
+    }
+  }
+}
+```
+
+**Platform-specific path examples:**
+
+**Windows:**
+```json
+"args": ["C:\\Users\\YourName\\git\\browser-snapshot-agent\\mcp-server.js"]
+```
+
+**macOS/Linux:**
+```json
+"args": ["/Users/yourname/projects/browser-snapshot-agent/mcp-server.js"]
+```
+
+3. **Save the file** and **restart VSCode**
+
+**Method 3: Project-Specific Configuration**
+
+To configure the MCP server for a **single project only**:
+
+1. **Create a `.mcp.json` file** in your project root
+
+2. **Add the configuration:**
+
+```json
+{
+  "mcpServers": {
+    "browser-snapshot": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["./mcp-server.js"]
+    }
+  }
+}
+```
+
+3. **Restart VSCode**
+
+**Note:** Using `--scope user` or the root-level configuration in `.claude.json` makes the server available globally across all projects.
 
 #### For Claude Desktop
 
@@ -204,12 +330,45 @@ Files saved to: ./snapshots/
 
 ## Troubleshooting
 
-### MCP Server Not Showing Up
+### MCP Server Not Showing Up in Claude Code
+
+1. **Verify the server is registered:**
+   ```bash
+   claude mcp list
+   ```
+   If not listed, add it using the `claude mcp add` command
+
+2. **Check connection status:**
+   - If status shows "Failed to connect", verify the path is correct
+   - Use absolute paths, not relative paths
+   - On Windows, use double backslashes: `C:\\path\\to\\file`
+
+3. **Restart properly:**
+   - Close VSCode **completely** (not just reload window)
+   - Reopen VSCode
+   - Start a **new conversation** (existing conversations won't pick up new MCP servers)
+
+4. **Verify in conversation:**
+   - Run `/mcp` command in Claude Code
+   - Should show: `browser-snapshot: connected`
+
+5. **Check scope:**
+   - Use `--scope user` for global availability
+   - Use `--scope local` for project-specific (must be in project directory)
+   - List with: `claude mcp list`
+
+6. **Remove and re-add if needed:**
+   ```bash
+   claude mcp remove browser-snapshot -s user
+   claude mcp add --scope user --transport stdio browser-snapshot node "<absolute-path>"
+   ```
+
+### MCP Server Not Showing Up in Claude Desktop
 
 1. **Check the config file path:** Ensure it's in the correct location for your OS
 2. **Verify the absolute path:** Make sure you're using the full absolute path to mcp-server.js
 3. **Check JSON syntax:** Ensure your config file is valid JSON (no trailing commas, proper quotes)
-4. **Restart completely:** Close and reopen your AI assistant
+4. **Restart completely:** Close and reopen Claude Desktop
 5. **Check logs:** Look for MCP-related errors in your AI assistant's logs
 
 ### Puppeteer Installation Errors

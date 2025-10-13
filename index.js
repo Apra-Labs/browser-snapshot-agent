@@ -83,7 +83,7 @@ class BrowserSnapshotAgent {
       });
 
       // Wait additional time for any animations or lazy loading
-      await page.waitForTimeout(this.config.waitTime);
+      await new Promise(resolve => setTimeout(resolve, this.config.waitTime));
 
       // Generate filename
       const urlObj = new URL(url);

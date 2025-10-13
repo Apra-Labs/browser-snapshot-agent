@@ -3,7 +3,7 @@
     "browser-snapshot": {
       "command": "node",
       "args": [
-        "c:\\akhil\\git\\ai-code-buddy-2\\browser-snapshot-agent\\mcp-server.js"
+        "c:\\akhil\\git\\browser-snapshot-agent\\mcp-server.js"
       ],
       "env": {}
     }

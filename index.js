@@ -67,6 +67,8 @@ class BrowserSnapshotAgent {
    * Capture a snapshot of a URL at a specific viewport size
    */
   async captureSnapshot(url, viewport, label = '') {
+    await this.ensureOutputDir();
+
     const page = await this.browser.newPage();
 
     try {

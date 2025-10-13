@@ -1,0 +1,30 @@
+{
+  "name": "browser-snapshot-agent",
+  "version": "1.0.0",
+  "description": "Headless browser agent for capturing page snapshots at multiple window sizes for visual debugging",
+  "main": "index.js",
+  "type": "module",
+  "bin": {
+    "browser-snapshot-mcp": "./mcp-server.js"
+  },
+  "scripts": {
+    "test": "node test.js",
+    "snapshot": "node index.js",
+    "mcp": "node mcp-server.js"
+  },
+  "keywords": [
+    "puppeteer",
+    "screenshot",
+    "visual-debugging",
+    "headless-browser",
+    "responsive-testing",
+    "mcp",
+    "model-context-protocol"
+  ],
+  "author": "Akhil Kumar (akhil@apralabs.com)",
+  "license": "MIT",
+  "dependencies": {
+    "puppeteer": "^22.0.0",
+    "@modelcontextprotocol/sdk": "^0.5.0"
+  }
+}

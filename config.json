@@ -1,0 +1,52 @@
+{
+  "urls": [
+    "https://example.com"
+  ],
+  "viewports": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "label": "desktop-fullhd"
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "label": "desktop-hd"
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "label": "tablet-portrait"
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "label": "tablet-landscape"
+    },
+    {
+      "width": 375,
+      "height": 667,
+      "label": "mobile-iphone-se"
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "label": "mobile-iphone-12"
+    },
+    {
+      "width": 414,
+      "height": 896,
+      "label": "mobile-iphone-11-pro-max"
+    },
+    {
+      "width": 360,
+      "height": 640,
+      "label": "mobile-android"
+    }
+  ],
+  "outputDir": "./snapshots",
+  "waitTime": 1000,
+  "fullPage": true,
+  "format": "png",
+  "quality": 90
+}

@@ -3,7 +3,7 @@
 import puppeteer from 'puppeteer';
 import fs from 'fs/promises';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -232,72 +232,78 @@ Examples:
     quality: 90
   };
 
-  // Load config file if specified
+  // Determine config source: explicit --config, CLI args (--url), or default config.json
   const configIndex = args.indexOf('--config');
+  const hasCLIUrls = args.includes('--url');
+
   if (configIndex !== -1 && args[configIndex + 1]) {
+    // Explicit config file specified
     const configPath = args[configIndex + 1];
     console.log(`Loading configuration from: ${configPath}`);
     config = await loadConfig(configPath);
+  } else if (hasCLIUrls) {
+    // CLI args take priority over default config.json
+    console.log('Using CLI arguments');
+
+    // Parse URLs
+    for (let i = 0; i < args.length; i++) {
+      if (args[i] === '--url' && args[i + 1]) {
+        config.urls.push(args[i + 1]);
+      }
+    }
+
+    // Parse viewports
+    const widths = [];
+    const heights = [];
+    for (let i = 0; i < args.length; i++) {
+      if (args[i] === '--width' && args[i + 1]) {
+        widths.push(parseInt(args[i + 1]));
+      }
+      if (args[i] === '--height' && args[i + 1]) {
+        heights.push(parseInt(args[i + 1]));
+      }
+    }
+
+    // Create viewport pairs
+    for (let i = 0; i < Math.max(widths.length, heights.length); i++) {
+      config.viewports.push({
+        width: widths[i] || 1920,
+        height: heights[i] || 1080
+      });
+    }
+
+    // Parse other options
+    const outputIndex = args.indexOf('--output');
+    if (outputIndex !== -1 && args[outputIndex + 1]) {
+      config.outputDir = args[outputIndex + 1];
+    }
+
+    const waitIndex = args.indexOf('--wait');
+    if (waitIndex !== -1 && args[waitIndex + 1]) {
+      config.waitTime = parseInt(args[waitIndex + 1]);
+    }
+
+    const formatIndex = args.indexOf('--format');
+    if (formatIndex !== -1 && args[formatIndex + 1]) {
+      config.format = args[formatIndex + 1];
+    }
+
+    const qualityIndex = args.indexOf('--quality');
+    if (qualityIndex !== -1 && args[qualityIndex + 1]) {
+      config.quality = parseInt(args[qualityIndex + 1]);
+    }
+
+    config.fullPage = !args.includes('--no-full-page');
   } else {
-    // Try to load default config.json if it exists
+    // No CLI args — try default config.json
     try {
       const defaultConfigPath = path.join(__dirname, 'config.json');
       await fs.access(defaultConfigPath);
       console.log('Loading default config.json');
       config = await loadConfig(defaultConfigPath);
     } catch {
-      // No default config, parse CLI args
-      console.log('No config file found, using CLI arguments');
-
-      // Parse URLs
-      for (let i = 0; i < args.length; i++) {
-        if (args[i] === '--url' && args[i + 1]) {
-          config.urls.push(args[i + 1]);
-        }
-      }
-
-      // Parse viewports
-      const widths = [];
-      const heights = [];
-      for (let i = 0; i < args.length; i++) {
-        if (args[i] === '--width' && args[i + 1]) {
-          widths.push(parseInt(args[i + 1]));
-        }
-        if (args[i] === '--height' && args[i + 1]) {
-          heights.push(parseInt(args[i + 1]));
-        }
-      }
-
-      // Create viewport pairs
-      for (let i = 0; i < Math.max(widths.length, heights.length); i++) {
-        config.viewports.push({
-          width: widths[i] || 1920,
-          height: heights[i] || 1080
-        });
-      }
-
-      // Parse other options
-      const outputIndex = args.indexOf('--output');
-      if (outputIndex !== -1 && args[outputIndex + 1]) {
-        config.outputDir = args[outputIndex + 1];
-      }
-
-      const waitIndex = args.indexOf('--wait');
-      if (waitIndex !== -1 && args[waitIndex + 1]) {
-        config.waitTime = parseInt(args[waitIndex + 1]);
-      }
-
-      const formatIndex = args.indexOf('--format');
-      if (formatIndex !== -1 && args[formatIndex + 1]) {
-        config.format = args[formatIndex + 1];
-      }
-
-      const qualityIndex = args.indexOf('--quality');
-      if (qualityIndex !== -1 && args[qualityIndex + 1]) {
-        config.quality = parseInt(args[qualityIndex + 1]);
-      }
-
-      config.fullPage = !args.includes('--no-full-page');
+      console.error('Error: No URLs specified. Use --url or provide a config file.');
+      process.exit(1);
     }
   }
 
@@ -326,8 +332,8 @@ Examples:
   }
 }
 
-// Run if called directly
-if (import.meta.url === `file://${process.argv[1]}`.replace(/\\/g, '/')) {
+// Run if called directly (pathToFileURL handles all platforms correctly)
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch(console.error);
 }
 
